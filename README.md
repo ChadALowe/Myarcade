@@ -1,4 +1,4 @@
-# Cartridge Club
+# Ultimate Game Shed
 
 One website for all your games. Add a game to `games/` and it appears on the homepage. There is no list to edit.
 

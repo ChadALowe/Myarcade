@@ -1,13 +1,26 @@
 (() => {
   const $ = id => document.getElementById(id);
   const config = window.ARCADE || {};
-  const siteName = config.name || "Cartridge Club";
+  const siteName = config.name || "Ultimate Game Shed";
   const SHELLS = ["#ff5d52", "#ffce3a", "#31d6c4", "#a98bff", "#ff8fc7", "#63b7ff"];
   const IMAGE = /^(thumbnail|thumb|cover)\.(png|jpe?g|webp|gif)$/i;
   let games = [], filter = "All", query = "", current = null;
 
   document.title = siteName;
-  $("siteName").textContent = siteName;
+  // The neon sign: first word in script, the rest in big tube letters.
+  const [first, ...rest] = siteName.trim().split(/\s+/);
+  const neon = (cls, text) => Object.assign(document.createElement("span"), { className: cls, textContent: text });
+  $("siteName").replaceChildren(...(rest.length ? [neon("neon-script", first), " ", neon("neon-big", rest.join(" "))] : [neon("neon-big", first)]));
+
+  // String lights: two sagging runs of bulbs.
+  const colours = ["#ffd45c", "#ff6b81", "#5ff2d6", "#8fb4ff"];
+  for (let i = 0; i < 32; i++) {
+    const bulb = document.createElement("i");
+    bulb.style.setProperty("--x", (i + .5) / 32);
+    bulb.style.setProperty("--y", Math.sin(((i % 16) + .5) / 16 * Math.PI).toFixed(3));
+    bulb.style.setProperty("--c", colours[i % colours.length]);
+    $("lights").append(bulb);
+  }
   $("tagline").textContent = config.tagline || "";
 
   // Saved per visitor. Storage can be blocked, so never rely on it.
@@ -125,6 +138,29 @@
     return button;
   }
 
+  // The featured game plays on the shed's old telly.
+  function television(game) {
+    const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
+    const play = () => { location.hash = "play=" + encodeURIComponent(game.id); };
+    const set = make("div", "tv"), screen = make("button", "screen"), panel = make("div", "panel");
+    screen.type = "button"; screen.onclick = play; screen.setAttribute("aria-label", "Play " + game.title);
+    let art = pixelArt(game.id);
+    if (game.image) {
+      const img = make("img", "art");
+      img.src = url(game.image); img.alt = "";
+      img.onerror = () => img.replaceWith(pixelArt(game.id));
+      art = img;
+    }
+    screen.append(art);
+    panel.append(make("span", "knob"), make("span", "speaker"), make("span", "knob"));
+    set.append(screen, panel);
+    const button = make("button", "btn", "Play now");
+    button.type = "button"; button.onclick = play;
+    const caption = make("div", "caption");
+    caption.append(make("h2", "", game.title), make("p", "", game.description), button);
+    return [set, caption];
+  }
+
   function renderFilters() {
     const names = ["All"];
     if (favourites.some(id => games.some(g => g.id === id))) names.push("Favourites");
@@ -197,7 +233,7 @@
     await Promise.all(games.map(describe));
     games = games.filter(g => !g.hidden).sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
     if (games.length) {
-      $("featured").append(cartridge(games.find(g => g.featured) || games[0]));
+      $("featured").append(...television(games.find(g => g.featured) || games[0]));
       $("surprise").hidden = false;
     }
     route();
