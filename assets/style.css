@@ -30,6 +30,8 @@ text-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 28px var(--pink),0 0 60px var(
 text-shadow:0 0 4px #fff,0 0 12px var(--teal),0 0 30px var(--teal),0 0 65px #12bfa5,0 7px 0 #082d29}
 @keyframes flicker{0%,12%,22%,40%{opacity:.2;text-shadow:none}8%,18%,30%,46%,100%{opacity:1}}
 .intro p{color:var(--soft);font-size:1.15rem;max-width:32ch;margin:26px auto}
+.intro .btn{margin-top:30px}
+.intro p:not([hidden])+.btn{margin-top:0}
 .btn{background:var(--sun);color:#2b1708;border:0;border-radius:10px;padding:13px 24px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #a8700a,0 0 28px rgba(255,212,92,.35)}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a8700a}
 

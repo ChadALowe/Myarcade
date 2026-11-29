@@ -22,6 +22,7 @@
     $("lights").append(bulb);
   }
   $("tagline").textContent = config.tagline || "";
+  $("tagline").hidden = !config.tagline;
 
   // Saved per visitor. Storage can be blocked, so never rely on it.
   const load = key => { try { return JSON.parse(localStorage.getItem("arcade:" + key)) || []; } catch { return []; } };

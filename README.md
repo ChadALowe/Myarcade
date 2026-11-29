@@ -59,4 +59,3 @@ Edit `config.js`. The browser tab and homepage use it.
 - **Game missing:** the HTML file must be directly in `games/` or in `games/game-name/`, not a folder deeper. Don't start names with `_` or `.`. Avoid folders called `vendor` or `node_modules`.
 - **Images or sounds broken:** use relative paths (`sounds/jump.mp3`, not `/sounds/jump.mp3`). Capital letters must match exactly.
 - **Not updating:** check the **Actions** tab for the Pages build, then refresh again.
-- `star-catcher` is a sample. Delete it whenever you like.
