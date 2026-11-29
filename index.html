@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Arcade</title>
+<meta name="theme-color" content="#1d1468">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="home">
+  <header class="hero">
+    <div class="intro">
+      <h1 id="siteName">My Arcade</h1>
+      <p id="tagline"></p>
+      <button id="surprise" class="btn" type="button" hidden>Surprise me</button>
+    </div>
+    <div id="featured" class="featured"></div>
+  </header>
+  <main>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search games" aria-label="Search games">
+      <div id="filters" class="filters" role="group" aria-label="Filter games"></div>
+    </div>
+    <p id="status" class="status" role="status">Loading games…</p>
+    <ul id="grid" class="grid"></ul>
+  </main>
+</div>
+
+<div id="player" class="player" hidden role="dialog" aria-modal="true" aria-labelledby="playTitle">
+  <div class="bar">
+    <button id="back" type="button">Back</button>
+    <h2 id="playTitle"></h2>
+    <button id="fav" type="button" aria-pressed="false">Favourite</button>
+    <button id="full" type="button">Full screen</button>
+    <a id="newTab" target="_blank" rel="noopener">Open alone</a>
+  </div>
+  <div id="stage" class="stage"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

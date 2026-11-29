@@ -1,0 +1,53 @@
+:root{--night:#1d1468;--deep:#120c45;--paper:#f6f3ff;--soft:#bdb5f0;--sun:#ffce3a;--tomato:#ff5d52;
+--display:"Bungee",Impact,sans-serif;--body:"Rubik",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--night) radial-gradient(ellipse 90% 520px at 70% 0,#4a2fc0,transparent) no-repeat;color:var(--paper);font:400 16px/1.5 var(--body);min-height:100vh}
+body.playing{overflow:hidden}
+button,input,a{font:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.hero,main{max-width:1120px;margin:0 auto;padding-left:20px;padding-right:20px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;padding-top:64px;padding-bottom:56px}
+h1{font:400 clamp(2.8rem,9vw,6.2rem)/.98 var(--display);overflow-wrap:anywhere;text-shadow:0 3px 0 #ff5d52,0 8px 0 #0d0833}
+.intro p{color:var(--soft);font-size:1.15rem;max-width:34ch;margin:28px 0}
+.btn{background:var(--sun);color:var(--deep);border:0;border-radius:10px;padding:13px 24px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #a87800}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a87800}
+.featured{justify-self:center;width:min(100%,300px)}
+.featured .cart{transform:rotate(4deg)}
+
+/* Cartridge */
+.cart{--shell:#ff5d52;display:block;width:100%;background:var(--shell);color:var(--deep);border:0;cursor:pointer;text-align:left;
+border-radius:8px 8px 18px 18px;padding:0 12px 12px;position:relative;filter:drop-shadow(0 10px 0 rgba(8,4,40,.55));transition:translate .18s}
+.cart:hover{translate:0 -6px}
+.cart:active{translate:0 6px}
+.ridges{display:block;height:30px;margin:0 22%;background:repeating-linear-gradient(transparent 0 5px,rgba(18,12,69,.3) 5px 8px)}
+.label{display:block;background:var(--paper);border-radius:8px;overflow:hidden}
+.art{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 1rem/1.2 var(--display);padding:10px 10px 0;overflow-wrap:anywhere}
+.cat{display:block;padding:3px 10px 10px;font-size:.85rem;color:#51488c;min-height:2.1em}
+.arrow{display:block;width:0;height:0;margin:10px auto 0;border:8px solid transparent;border-top-color:rgba(18,12,69,.4);border-bottom:0}
+
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:3px solid #4936a8;padding-top:24px}
+#search{flex:0 1 280px;min-width:0;width:100%;background:var(--deep);color:var(--paper);border:2px solid #5a46bd;border-radius:10px;padding:11px 14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button,.bar button,.bar a{background:transparent;color:var(--paper);border:2px solid #5a46bd;border-radius:99px;padding:7px 14px;cursor:pointer;text-decoration:none}
+.filters button[aria-pressed=true],.bar button[aria-pressed=true]{background:var(--paper);color:var(--deep);border-color:var(--paper)}
+.status{margin-top:24px;color:var(--soft);max-width:60ch}
+.status:empty{display:none}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:36px 24px;padding:32px 0 72px}
+
+.player{position:fixed;inset:0;z-index:10;background:var(--deep);display:flex;flex-direction:column;height:100vh;height:100dvh}
+.bar{display:flex;gap:8px;align-items:center;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top))}
+.bar h2{flex:1;min-width:0;font:400 1rem var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button,.bar a{font-size:.85rem;white-space:nowrap}
+.stage{flex:1;min-height:0;background:#000}
+.stage iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+
+@media(max-width:700px){
+.hero{grid-template-columns:1fr;padding-top:36px;padding-bottom:40px;gap:44px}
+.featured{width:min(78%,280px)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+.cart{padding:0 7px 8px}.name{font-size:.8rem;padding:8px 7px 0}.cat{padding-left:7px}
+.bar{flex-wrap:wrap;gap:6px}.bar h2{order:-1;flex:1 0 100%}.bar button,.bar a{font-size:.78rem;padding:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){.cart{transition:none}}
