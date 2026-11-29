@@ -210,7 +210,6 @@
   }
 
   $("search").oninput = e => { query = e.target.value.trim().toLowerCase(); renderGrid(); };
-  $("surprise").onclick = () => { location.hash = "play=" + encodeURIComponent(games[Math.random() * games.length | 0].id); };
   $("back").onclick = () => { history.pushState("", "", location.pathname + location.search); route(); };
   $("fav").onclick = () => {
     if (!current) return;
@@ -235,7 +234,6 @@
     games = games.filter(g => !g.hidden).sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
     if (games.length) {
       $("featured").append(...television(games.find(g => g.featured) || games[0]));
-      $("surprise").hidden = false;
     }
     route();
   }
