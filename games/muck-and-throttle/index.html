@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Muck &amp; Throttle</title>
+<meta name="description" content="Race tractors round the farm, take on events and cups, and earn your Farm Licence.">
+<meta name="game:category" content="Racing">
+<style>
+:root{--cream:#f1e9d2;--ink:#16140f;--amber:#f0a21c;--panel:rgba(18,17,13,.62)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#22301c;touch-action:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cream)}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+#safe{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);pointer-events:none}
+#safe button,#safe .card{pointer-events:auto}
+.chip{background:var(--panel);border-radius:10px;padding:6px 12px}
+#times{position:absolute;top:10px;left:12px;min-width:132px;font-variant-numeric:tabular-nums;font-size:13px;line-height:1.45}
+#times b{font-size:24px;display:block;line-height:1.15}
+#tools{position:absolute;top:10px;right:12px;display:flex;gap:8px}
+#tools button{background:var(--panel);border-radius:10px;min-width:44px;height:40px;padding:0 10px;font-size:13px;font-weight:700}
+#map{position:absolute;top:58px;right:12px;width:104px;height:92px;background:var(--panel);border-radius:10px}
+#dash{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);text-align:center;min-width:128px}
+#speed{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#speed small{font-size:12px;font-weight:600;margin-left:4px}
+#surf{font-size:11px;opacity:.85}
+#boostbar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:4px;overflow:hidden}
+#boostfill{height:100%;width:100%;background:var(--amber)}
+.pad{position:absolute;bottom:14px;display:flex;gap:12px;align-items:flex-end}
+#padL{left:14px}#padR{right:14px}
+.ctl{width:84px;height:84px;border-radius:50%;background:rgba(18,17,13,.46);border:2px solid rgba(241,233,210,.55);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.ctl.on{background:rgba(240,162,28,.85);color:var(--ink);border-color:var(--amber)}
+.ctl svg{width:38px;height:38px;fill:currentColor}
+#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:46px;font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.7)}
+#msg.small{font-size:23px}
+.screen{position:fixed;inset:0;display:flex;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.screen .card{pointer-events:auto;background:rgba(18,17,13,.78);border-radius:16px;padding:16px 18px;max-height:100%;overflow:auto;touch-action:pan-y}
+#start{align-items:flex-end;justify-content:flex-start}
+#start .card{width:min(330px,100%)}
+h1{font-size:26px;letter-spacing:-.5px;line-height:1.05}
+.sub{font-size:13px;opacity:.82;margin:5px 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent}
+.sw.sel{border-color:var(--cream)}
+.opt{background:rgba(255,255,255,.13);border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700}
+.go{background:var(--amber);color:var(--ink);font-weight:900;font-size:18px;border-radius:11px;padding:12px;width:100%;margin-top:4px}
+.go:disabled{opacity:.55}
+#pause{align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+#pause .card{width:min(300px,100%);text-align:center}
+#pause .opt{width:100%;margin-top:8px}
+#splat{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.col{display:flex;flex-direction:column;gap:12px}
+#bHorn{position:absolute;left:34px;bottom:112px;width:56px;height:44px;border-radius:22px;background:var(--panel);font-size:12px;font-weight:800}
+#revbar{height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:4px;overflow:hidden}
+#revfill{height:100%;width:0;background:var(--cream)}#revfill.sweet{background:#6fdc5a}
+.incab #dash{display:block;opacity:0}
+#meter{position:absolute;left:50%;top:10px;transform:translateX(-50%);min-width:150px;text-align:center;font-size:12px;font-weight:700;white-space:nowrap}
+#meter div{height:7px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:4px;overflow:hidden}
+#meter i{display:block;height:100%;width:0;background:#6fdc5a}#meter i.hot{background:#ff5b38}
+#eventHelp{font-size:12px}
+#resultList.pairs li{grid-template-columns:1fr auto}
+#resultTitle[data-medal="3"]{color:#ffd23f}#resultTitle[data-medal="2"]{color:#dfe6ee}#resultTitle[data-medal="1"]{color:#e0995a}
+[data-tabs].off{display:none!important}
+.segs.grid{flex-wrap:wrap}
+.segs.grid .seg{flex:1 0 30%}
+#shop h2{clear:both}
+#bShop{width:100%}
+.fine{font-size:11px;opacity:.65;margin-top:6px}
+#start h2,.cup h2{font-size:13px;margin:10px 0 5px;color:var(--amber)}
+.cup.locked{opacity:.6}.cup p{font-size:12px}
+.cupev{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.12);border-radius:9px;padding:8px 10px;margin-top:5px;font-size:12px;font-weight:700;min-height:38px;touch-action:pan-y}
+.cupev small{display:block;font-weight:500;font-size:11px;opacity:.75;margin-top:2px}.cupev b{display:block}
+.cupev i{font-style:normal;font-size:18px;line-height:1;width:14px}
+.cupev i.m0{opacity:.5}.cupev i.m1{color:#c9803f}.cupev i.m2{color:#dfe6ee}.cupev i.m3{color:#ffd23f}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}
+.item b{font-size:13px;display:block}.item small{font-size:11px;opacity:.75;display:block}
+.buy{flex:none;min-width:82px;min-height:36px;background:var(--amber);color:var(--ink);border-radius:9px;font-size:12px;font-weight:800;padding:6px 8px;touch-action:pan-y}
+.buy:disabled{background:rgba(255,255,255,.14);color:var(--cream);opacity:.65}
+#resultNote{font-size:13px;font-weight:700;color:var(--amber);margin:6px 0 8px}
+#quip{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:13px;max-width:240px;width:max-content;text-align:center}
+#quip b{color:var(--amber)}
+#meter:not(.hidden)~#quip{top:58px}
+#replayBar{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;font-size:13px}
+#replayBar i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4530;margin-right:6px}
+#replayBar button{background:var(--panel);border-radius:10px;height:42px;padding:0 14px;font-weight:800;margin-left:8px}
+#rotate{position:absolute;left:50%;top:196px;transform:translateX(-50%);font-size:13px;white-space:nowrap;display:none}
+#posBox{position:absolute;top:10px;left:164px;text-align:center;font-size:12px}
+#posBox b{display:block;font-size:26px;line-height:1.1;color:var(--amber)}
+#start .card{width:min(360px,100%);display:flex;flex-direction:column;overflow:hidden;padding:12px 14px}
+#start .scroll{overflow-y:auto;touch-action:pan-y;min-height:0;flex:0 1 auto}
+#start .go{flex:none;margin-top:8px}
+.segs{display:flex;gap:6px;margin-top:7px}
+.seg{flex:1;background:rgba(255,255,255,.12);border-radius:9px;padding:8px 4px;font-size:12px;font-weight:700;min-height:36px;touch-action:pan-y}
+.seg.sel{background:var(--cream);color:var(--ink)}
+#start .sub{margin:6px 0 3px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11px;opacity:.9}
+#stats i{display:block;height:5px;border-radius:3px;margin-top:3px;background:linear-gradient(90deg,var(--amber) var(--v),rgba(255,255,255,.18) var(--v))}
+#start .row{margin:8px 0 0;gap:9px}
+#start .sw{width:32px;height:32px;touch-action:pan-y}
+#results{align-items:center;justify-content:center;background:rgba(0,0,0,.3)}
+#results .card{width:min(440px,100%);text-align:center}
+#resultList{list-style:none;margin:8px 0;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}
+#resultList li{display:grid;grid-template-columns:22px 1fr 1fr 70px;gap:6px;padding:4px 8px;border-radius:7px}
+#resultList li span:last-child{text-align:right}
+#resultList li.me{background:rgba(240,162,28,.9);color:var(--ink);font-weight:800}
+#results .go{padding:9px;font-size:16px}#results .opt{width:100%;margin-top:6px}
+@media (orientation:portrait){
+  #rotate{display:block}
+  #start{justify-content:center}
+  #start .card{max-height:66%}
+  #posBox{top:128px;left:12px}
+  #meter{top:250px}
+  #quip{top:250px}
+  #meter:not(.hidden)~#quip{top:300px}
+  #msg{top:42%}
+  .crawl #meter{top:70px}.crawl #rotate{display:none}.crawl #meter:not(.hidden)~#quip{top:120px}
+  .ctl{width:70px;height:70px}.pad{gap:8px;bottom:84px}#padL{left:10px}#padR{right:10px}#bHorn{bottom:166px;left:24px}
+}
+@media (max-height:430px){#results .card{padding:9px 14px}#results h1{font-size:19px}#resultList{margin:4px 0}#resultList li{padding:2px 8px}#resultNote{margin:3px 0 5px}#results .go{padding:7px}#results .opt{padding:7px;margin-top:5px}#blurb{display:none}#start .card{padding:8px 12px}#stats{margin-top:5px}#start h1{font-size:18px}#start .segs{margin-top:5px}.seg{min-height:30px;padding:5px 3px}#start .go{margin-top:5px;padding:9px}#start .row{margin-top:5px}#start .sw{width:28px;height:28px}#start .sub{margin:4px 0 2px}h1{font-size:21px}.sub{margin:3px 0 4px}.row{margin:5px 0}.ctl{width:76px;height:76px}#start .card{padding:11px 14px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="splat"></canvas>
+<div id="safe">
+  <div id="hud" class="hidden">
+    <div id="posBox" class="chip"><b id="pos">6th</b>of 6</div>
+    <div id="times" class="chip"><span id="lapWord">Lap </span><span id="lapn">1</span><b id="now">0:00.00</b><div id="lapTimes">Last <span id="last">–</span><br>Best <span id="best">–</span></div></div>
+    <div id="tools"><button id="bWipe" class="hidden" aria-label="Wipe the window">WIPE</button><button id="bCam" aria-label="Change camera">VIEW</button><button id="bReset" aria-label="Put tractor back on track">RESET</button><button id="bPause" aria-label="Pause">II</button></div>
+    <canvas id="map" width="208" height="184"></canvas>
+    <button id="bHorn">HORN</button>
+    <div id="rotate" class="chip">Turn your phone sideways for the best view</div>
+    <div id="dash" class="chip"><div id="speed">0<small>mph</small></div><div id="surf">Dirt track</div><div id="revbar"><div id="revfill"></div></div><div id="boostbar"><div id="boostfill"></div></div></div>
+    <div id="padL" class="pad">
+      <button class="ctl" data-k="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg></button>
+      <button class="ctl" data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 3l11 9-11 9z"/></svg></button>
+    </div>
+    <div id="padR" class="pad">
+      <div class="col"><button class="ctl hidden" data-k="shift" id="shiftBtn">SHIFT<br>UP</button><button class="ctl" data-k="brake" id="brakeBtn">BRAKE</button></div>
+      <div class="col">
+        <button class="ctl" data-k="boost" id="boostBtn">BOOST</button>
+        <button class="ctl hidden" data-k="gas" id="gasBtn">GO</button>
+      </div>
+    </div>
+    <div id="meter" class="chip hidden"><span id="meterText"></span><div><i id="meterFill"></i></div></div>
+    <div id="quip" class="chip hidden"><b id="quipName"></b> <span id="quipText"></span></div>
+    <div id="msg"></div>
+  </div>
+</div>
+<div id="start" class="screen">
+  <div class="card">
+    <div class="scroll" id="scroll">
+      <h1>Muck &amp; Throttle</h1>
+      <div class="segs" id="mTab"></div>
+      <div class="segs" id="mMode" data-tabs="quick"></div>
+      <div class="segs grid" id="mEvents" data-tabs="events"></div>
+      <p class="sub" id="eventHelp" data-tabs="events"></p>
+      <div data-tabs="career">
+        <p class="sub" id="bank"></p>
+        <button class="opt" id="bShop"></button>
+        <div id="cups"></div>
+        <div id="shop"></div>
+        <p class="fine">Career progress is saved on this device only.</p>
+      </div>
+      <div id="tests" data-tabs="licence"></div>
+      <div class="segs" id="mTrack" data-tabs="quick"></div>
+      <div class="segs grid" id="mTractor" data-tabs="quick events licence"></div>
+      <div data-tabs="quick events"><p class="sub" id="blurb"></p><div id="stats"></div></div>
+      <div class="row" id="paints" aria-label="Paint colour"></div>
+      <div data-tabs="quick"><div class="segs" id="mLevel"></div></div>
+      <div class="segs" id="mTime" data-tabs="quick events"></div>
+      <div class="segs" id="mWeather" data-tabs="quick"></div>
+      <div class="segs"><button class="seg" id="oGas"></button><button class="seg" id="oQual"></button><button class="seg" id="oSound"></button><button class="seg" id="oGear"></button></div>
+    </div>
+    <button class="go" id="bStart" disabled>Loading…</button>
+  </div>
+</div>
+<div id="results" class="screen hidden">
+  <div class="card">
+    <h1 id="resultTitle">Results</h1>
+    <ol id="resultList"></ol>
+    <p id="resultNote" class="hidden"></p>
+    <button class="go" id="bAgain">Race again</button>
+    <button class="opt hidden" id="bReplay">Watch the replay</button>
+    <button class="opt" id="bMenu">Menu</button>
+  </div>
+</div>
+<div id="replayBar" class="hidden"><span class="chip"><i></i>REPLAY · <b id="replayWho">You</b></span><span><button id="bReplayNext">Next tractor</button><button id="bReplayExit">Exit</button></span></div>
+<div id="pause" class="screen hidden">
+  <div class="card">
+    <h1>Paused</h1>
+    <button class="go" id="bResume" style="margin-top:12px">Resume</button>
+    <button class="opt" id="bRestart">Restart</button>
+    <button class="opt" id="bGarage">Paint and settings</button>
+  </div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
