@@ -1,0 +1,9 @@
+{
+  "name": "Purrfect Trouble",
+  "short_name": "Purrfect Trouble",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#231a14",
+  "theme_color": "#231a14"
+}
