@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const config = window.ARCADE || {};
-  const siteName = config.name || "My Arcade";
+  const siteName = config.name || "Cartridge Club";
   const SHELLS = ["#ff5d52", "#ffce3a", "#31d6c4", "#a98bff", "#ff8fc7", "#63b7ff"];
   const IMAGE = /^(thumbnail|thumb|cover)\.(png|jpe?g|webp|gif)$/i;
   let games = [], filter = "All", query = "", current = null;
