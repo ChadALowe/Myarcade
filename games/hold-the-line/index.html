@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hold the Line</title>
+<meta name="description" content="Low-poly beach defence: hold the line as raiders storm ashore, upgrade your guns and gear, and hire a squad to help.">
+<meta name="game:category" content="Shooter">
+<meta name="theme-color" content="#0b1218">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+  :root { --hud: #e9f1e4; --accent: #f2c14e; --red: #ff4b3e; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; touch-action: none; font-family: 'Rajdhani', system-ui, sans-serif; color: var(--hud); }
+  canvas { display: block; position: fixed; inset: 0; width: 100vw; height: 100dvh; }
+  #hud { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #hud.hidden { display: none; }
+  .shadow { text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 8px rgba(0,0,0,.35); }
+
+  /* crosshair */
+  #xh { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transition: opacity .1s; }
+  #xh i { position: absolute; background: rgba(255,255,255,.9); box-shadow: 0 0 2px #000; }
+  #xh .t { width: 2px; height: 9px; left: -1px; } #xh .b { width: 2px; height: 9px; left: -1px; }
+  #xh .l { height: 2px; width: 9px; top: -1px; } #xh .r { height: 2px; width: 9px; top: -1px; }
+  #hm { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; opacity: 0; }
+  #hm::before, #hm::after { content: ''; position: absolute; left: 12px; top: -2px; width: 2px; height: 30px; background: linear-gradient(#fff 0 35%, transparent 35% 65%, #fff 65%); transform: rotate(45deg); }
+  #hm::after { transform: rotate(-45deg); }
+  #hm.kill::before, #hm.kill::after { background: linear-gradient(var(--red) 0 35%, transparent 35% 65%, var(--red) 65%); }
+  #hm.head::before, #hm.head::after { background: linear-gradient(var(--accent) 0 35%, transparent 35% 65%, var(--accent) 65%); }
+  /* sniper scope */
+  #scope { position: absolute; inset: 0; display: none; background: radial-gradient(circle at 50% 50%, transparent 0 min(36vh, 34vw), rgba(0,0,0,.55) calc(min(36vh, 34vw) + 1px), #000 calc(min(36vh, 34vw) + 6px)); }
+  #scope::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(#000 0 35%, transparent 35% 49.6%, #000 49.6% 50.4%, transparent 50.4% 65%, #000 65%); opacity: .85; }
+  #scope::after { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; background: linear-gradient(90deg, #000 0 40%, transparent 40% 49.8%, #000 49.8% 50.2%, transparent 50.2% 60%, #000 60%); opacity: .85; }
+  #scope i { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ff3b2f; }
+  #scope.dmr { background: radial-gradient(circle at 50% 50%, transparent 0 min(40vh, 38vw), rgba(0,0,0,.5) calc(min(40vh, 38vw) + 1px), #050505 calc(min(40vh, 38vw) + 8px)); }
+  #scope.dmr::before, #scope.dmr::after { opacity: .5; }
+  #scope.dmr i { width: 0; height: 0; margin: 0 0 0 -7px; border-radius: 0; background: none; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 10px solid #ff3b2f; }
+  #scope.clu { background: radial-gradient(ellipse at 50% 50%, rgba(40,90,40,.25) 0 60%, rgba(0,0,0,.7) 85%), rgba(20,60,25,.35); }
+  #scope.clu::before { left: 30%; right: 30%; top: 30%; bottom: 30%; width: auto; margin: 0; background: none; border: 2px solid rgba(160,255,160,.7); opacity: 1;
+    -webkit-mask: linear-gradient(#000 0 0) top left/22px 22px no-repeat, linear-gradient(#000 0 0) top right/22px 22px no-repeat, linear-gradient(#000 0 0) bottom left/22px 22px no-repeat, linear-gradient(#000 0 0) bottom right/22px 22px no-repeat;
+            mask: linear-gradient(#000 0 0) top left/22px 22px no-repeat, linear-gradient(#000 0 0) top right/22px 22px no-repeat, linear-gradient(#000 0 0) bottom left/22px 22px no-repeat, linear-gradient(#000 0 0) bottom right/22px 22px no-repeat; }
+  #scope.clu::after { background: linear-gradient(90deg, transparent 0 46%, rgba(160,255,160,.8) 46% 47.5%, transparent 47.5% 52.5%, rgba(160,255,160,.8) 52.5% 54%, transparent 54%); opacity: 1; }
+  #scope.clu i { background: rgba(160,255,160,.9); width: 3px; height: 3px; }
+  #lock { position: absolute; display: none; transform: translate(-50%, -50%); border: 2px solid #f2c14e; width: 90px; height: 90px; box-shadow: 0 0 6px rgba(0,0,0,.6); }
+  #lock.locked { border-color: #ff3b2f; }
+  #lock.locked::after { content: 'LOCK'; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); color: #ff3b2f; font-weight: 700; letter-spacing: 2px; font-size: 12px; margin-top: 3px; }
+  #prompt { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); font-weight: 700; letter-spacing: 2px; font-size: 16px; color: var(--accent); }
+  #nades { font-size: 14px; letter-spacing: 3px; color: #a8c07a; margin-bottom: 2px; }
+  /* armory */
+  #armory { display: none; z-index: 20; background: rgba(6,10,8,.88); }
+  #armory h2 { font-family: 'Black Ops One'; font-weight: 400; letter-spacing: 3px; margin: 0 0 4px; font-size: clamp(22px, 4vw, 34px); }
+  #armory .sub2 { opacity: .65; letter-spacing: 2px; font-size: 13px; margin-bottom: 14px; }
+  #armTabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-bottom: 10px; max-width: 94vw; }
+  .atab { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1px; padding: 5px 10px; background: rgba(255,255,255,.06); color: var(--hud); border: 1px solid rgba(255,255,255,.2); cursor: pointer; }
+  .atab.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  #armGrid { max-height: 58vh; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(92vw, 820px); }
+  .wcard { pointer-events: auto; text-align: left; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: var(--hud); padding: 10px 12px; font-family: 'Rajdhani', sans-serif; cursor: pointer; position: relative; }
+  .wcard:hover, .wcard:active { border-color: var(--accent); background: rgba(242,193,78,.12); }
+  .wcard.own { border-color: rgba(242,193,78,.5); }
+  .wcard .wt { font-size: 11px; letter-spacing: 2px; opacity: .6; } .wcard .wn { font-family: 'Black Ops One'; font-size: 19px; margin-bottom: 6px; }
+  .wcard .st { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 1px; margin-top: 3px; }
+  .wcard .st span { width: 64px; opacity: .7; } .wcard .st b { flex: 1; height: 5px; background: rgba(255,255,255,.12); display: block; }
+  .wcard .st b i { display: block; height: 100%; background: var(--accent); }
+  .wcard .own-tag { position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+  @media (max-height: 480px) { #armory h2, #armory .sub2 { display: none; } #armGrid { gap: 6px; max-height: 62vh; } .atab { padding: 3px 7px; font-size: 11px; } .wcard { padding: 6px 9px; } .wcard .wn { font-size: 16px; margin-bottom: 2px; } .wcard .st { margin-top: 1px; } }
+
+  /* top-left status */
+  #status { position: absolute; left: calc(186px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); }
+  body.touch #status { left: calc(116px + env(safe-area-inset-left)); top: calc(6px + env(safe-area-inset-top)); }
+  #minimap { position: absolute; left: calc(14px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); width: 160px; height: 160px; border-radius: 50%; }
+  body.touch #minimap { width: 100px; height: 100px; left: calc(8px + env(safe-area-inset-left)); top: calc(6px + env(safe-area-inset-top)); }
+  #gearBar { position: absolute; left: 50%; transform: translateX(-50%); top: calc(42px + env(safe-area-inset-top)); display: flex; gap: 5px; pointer-events: auto; }
+  .gb { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 1px; color: #fff; background: rgba(10,14,10,.5); border: 1px solid rgba(255,255,255,.35); padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+  .gb b { margin-left: 5px; color: var(--accent); } .gb.sel { border-color: var(--accent); background: rgba(242,193,78,.25); }
+  #gearHint { position: absolute; left: 50%; transform: translateX(-50%); top: calc(70px + env(safe-area-inset-top)); font-size: 10px; letter-spacing: 2px; opacity: .55; display: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #vehHud { position: absolute; right: calc(22px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); text-align: right; display: none; }
+  body.touch #vehHud { bottom: auto; top: calc(40px + env(safe-area-inset-top)); }
+  #vehName { font-family: 'Black Ops One'; font-size: 18px; letter-spacing: 1px; } #vehSpeed { font-family: 'Black Ops One'; font-size: 30px; }
+  .vbar { width: 150px; height: 7px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.3); margin: 4px 0 0 auto; }
+  .vbar i { display: block; height: 100%; width: 100%; background: #9fe07a; } #vehHeat { display: none; } #vehHeat i { background: #f2c14e; }
+  body.invehicle #ammo, body.invehicle #bAds, body.invehicle #bReload, body.invehicle #bCrouch, body.invehicle #bJump, body.invehicle #bNade, body.invehicle #bSwap, body.invehicle #bMelee, body.invehicle #bSprint, body.invehicle #gearBar { display: none !important; }
+  body.invehicle:not(.gunner) #bFire { display: none !important; }
+  #bSeat { right: calc(150px + env(safe-area-inset-right)); bottom: 28px; height: 40px; padding: 0 12px; border-radius: 6px; font-size: 11px; display: none; border-color: #f2c14e; }
+  #menuBtns { display: flex; flex-direction: column; align-items: center; }
+  .mrow { display: flex; gap: 10px; margin-top: 12px; justify-content: center; }
+  .mrow .ibtn:disabled { opacity: .35; }
+  #settings, #howto { display: none; z-index: 40; background: rgba(6,10,8,.94); }
+  .ph { font-family: 'Black Ops One'; font-weight: 400; letter-spacing: 3px; margin: 0 0 14px; font-size: clamp(22px, 4vw, 34px); }
+  .sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 26px; width: min(90vw, 640px); text-align: left; }
+  .sgrid label { font-size: 12px; font-weight: 700; letter-spacing: 2px; display: flex; flex-direction: column; gap: 5px; }
+  .sgrid label b { color: var(--accent); margin-left: 6px; display: inline; }
+  .sgrid label.chk { flex-direction: row; align-items: center; gap: 8px; }
+  .sgrid input[type=range] { width: 100%; accent-color: #f2c14e; }
+  .sgrid select { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; padding: 4px 6px; background: #1b221d; color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  .howgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; width: min(92vw, 820px); text-align: left; font-size: 13px; line-height: 1.45; max-height: 64vh; overflow-y: auto; margin-bottom: 12px; }
+  .howgrid b { display: block; font-family: 'Black Ops One'; font-weight: 400; color: var(--accent); letter-spacing: 1px; margin-bottom: 2px; }
+  body.touch .howgrid .desk { display: none; }
+  #tip { position: fixed; left: 50%; bottom: 16%; transform: translateX(-50%); max-width: min(80vw, 560px); text-align: center; font-weight: 700; font-size: 14px; letter-spacing: 1px;
+    background: rgba(8,12,10,.65); border-left: 3px solid var(--accent); padding: 8px 14px; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 5; }
+  #tip.show { opacity: 1; }
+  #fps { position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 11px; font-weight: 700; letter-spacing: 1px; opacity: .7; display: none; z-index: 5; }
+  @media (max-height: 480px) { .sgrid { gap: 6px 18px; } .howgrid { font-size: 12px; max-height: 60vh; } .ph { margin-bottom: 6px; } #loading .hint { margin-top: 8px; } }
+  #waveLbl { font-family: 'Black Ops One'; font-size: 22px; letter-spacing: 1px; }
+  #breach { margin-top: 4px; font-weight: 700; font-size: 14px; letter-spacing: 1px; }
+  #breachBar { width: 170px; height: 6px; background: rgba(0,0,0,.45); margin-top: 3px; border: 1px solid rgba(255,255,255,.25); }
+  #breachFill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--red)); }
+  #cash { font-family: 'Black Ops One'; font-size: 20px; color: #9fe07a; margin-top: 2px; }
+  #armorBar { position: absolute; left: calc(16px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); display: none; gap: 4px; }
+  #armorBar span { display: block; width: 46px; height: 8px; background: rgba(0,0,0,.45); border: 1px solid rgba(127,182,255,.6); overflow: hidden; }
+  #armorBar i { display: block; height: 100%; width: 0; background: #7fb6ff; }
+  body.touch #armorBar { left: 50%; transform: translateX(-50%); bottom: calc(8px + env(safe-area-inset-bottom)); }
+  #inter { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); text-align: center; display: none; pointer-events: auto; }
+  #inter .it { font-weight: 700; letter-spacing: 3px; font-size: 16px; } #inter .it b { font-family: 'Black Ops One'; font-size: 30px; color: var(--accent); margin-left: 6px; }
+  #inter .ib { margin-top: 8px; display: flex; gap: 10px; justify-content: center; }
+  .ibtn { font-family: 'Black Ops One'; font-size: 16px; letter-spacing: 2px; padding: 8px 20px; border: 1px solid rgba(255,255,255,.4); background: rgba(10,14,10,.55); color: #fff; cursor: pointer; }
+  .ibtn.go { background: var(--accent); color: #111; border-color: var(--accent); }
+  #inter .ih { font-size: 11px; letter-spacing: 2px; opacity: .6; margin-top: 6px; } body.touch #inter .ih { display: none; }
+  .wcard .price { margin-top: 6px; font-family: 'Black Ops One'; font-size: 15px; color: #9fe07a; }
+  .wcard.poor .price { color: #ff6a5a; } .wcard.poor { opacity: .7; }
+  .wcard.maxed { opacity: .45; } .wcard.maxed .price { color: #aaa; }
+  .wcard .desc { font-size: 12px; opacity: .8; margin-top: 2px; }
+  #bShop { right: calc(222px + env(safe-area-inset-right)); bottom: 235px; height: 36px; padding: 0 14px; border-radius: 6px; font-size: 12px; display: none; background: rgba(159,224,122,.3); border-color: #9fe07a; }
+  #bPause { right: calc(14px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 36px; height: 36px; border-radius: 6px; font-size: 14px; }
+  body.touch #feed { right: calc(60px + env(safe-area-inset-right)); }
+  #kills { font-size: 14px; font-weight: 700; margin-top: 4px; opacity: .9; }
+  #squadStat { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #7dff9a; margin-top: 2px; white-space: pre-line; line-height: 1.25; }
+  .allytag { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-weight: 700; font-size: 11px; letter-spacing: 1px; color: #7dff9a; pointer-events: none; display: none; }
+  .allytag.down { color: #fff; background: rgba(190,60,20,.85); padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+
+  /* compass */
+  #compass { position: absolute; left: 50%; top: calc(10px + env(safe-area-inset-top)); width: min(46vw, 520px); height: 28px; transform: translateX(-50%); overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+  #compass .tick { position: absolute; top: 2px; font-size: 13px; font-weight: 700; transform: translateX(-50%); }
+  #compass .ctr { position: absolute; left: 50%; top: 20px; width: 2px; height: 8px; background: var(--accent); }
+  #compass .mk2 { position: absolute; top: 18px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b2f; box-shadow: 0 0 6px #ff3b2f; transform: translateX(-50%); }
+  .hitind { position: absolute; left: 50%; top: 50%; width: 120px; height: 34px; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,30,20,.85) 0 30%, rgba(255,30,20,.35) 55%, transparent 72%); clip-path: polygon(0 100%, 50% 0, 100% 100%, 50% 70%); }
+  #kia { display: none; z-index: 15; background: radial-gradient(ellipse at center, rgba(80,0,0,.35), rgba(20,0,0,.85)); }
+  #kia h1 { color: #ff5a4a; }
+  #compass .mk { position: absolute; top: 18px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid var(--red); transform: translateX(-50%); }
+
+  /* kill feed */
+  #feed { position: absolute; right: calc(16px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); text-align: right; font-weight: 700; font-size: 15px; }
+  #feed div { animation: feed 2.4s forwards; letter-spacing: 1px; }
+  @keyframes feed { 0% { opacity: 0; transform: translateX(20px); } 8% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  #pts { position: absolute; left: 50%; top: 57%; transform: translateX(-50%); font-family: 'Black Ops One'; color: var(--accent); font-size: 18px; }
+  #pts div { animation: pts .9s forwards; text-align: center; }
+  @keyframes pts { 0% { opacity: 0; transform: translateY(6px) scale(.8); } 15% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+  /* ammo */
+  #ammo { position: absolute; right: calc(22px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); text-align: right; }
+  #ammo .mag { font-family: 'Black Ops One'; font-size: 38px; line-height: 1; }
+  #ammo .res { font-size: 18px; font-weight: 700; opacity: .75; }
+  #ammo .wpn { font-size: 13px; font-weight: 700; letter-spacing: 2px; opacity: .8; }
+  #ammo.low .mag { color: var(--red); }
+  #reloadMsg { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-weight: 700; letter-spacing: 2px; font-size: 15px; display: none; }
+
+  #banner { position: absolute; left: 0; right: 0; top: 24%; text-align: center; opacity: 0; transition: opacity .4s; }
+  #banner.show { opacity: 1; }
+  #banner h1 { font-family: 'Black Ops One'; font-weight: 400; font-size: clamp(36px, 7vw, 72px); margin: 0; letter-spacing: 3px; }
+  #banner p { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 3px; color: var(--accent); }
+
+  /* touch controls */
+  .touchonly { display: none; }
+  body.touch .touchonly { display: block; }
+  body.touch #desktopHint { display: none; }
+  #stick { position: absolute; left: 60px; bottom: 60px; width: 140px; height: 140px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); background: rgba(0,0,0,.15); opacity: .55; }
+  #stick.on { opacity: .9; }
+  #knob { position: absolute; left: 45px; top: 45px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.55); }
+  .tb { position: absolute; pointer-events: auto; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); background: rgba(10,14,10,.35);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; letter-spacing: 1px; color: #fff; backdrop-filter: blur(2px); }
+  .tb.on { background: rgba(242,193,78,.55); }
+  #bFire { right: calc(40px + env(safe-area-inset-right)); bottom: 110px; width: 92px; height: 92px; font-size: 15px; border-color: rgba(255,90,70,.75); }
+  #bAds { right: calc(150px + env(safe-area-inset-right)); bottom: 150px; width: 62px; height: 62px; }
+  #bJump { right: calc(40px + env(safe-area-inset-right)); bottom: 28px; width: 56px; height: 56px; }
+  #bCrouch { right: calc(110px + env(safe-area-inset-right)); bottom: 28px; width: 56px; height: 56px; }
+  #bReload { right: calc(150px + env(safe-area-inset-right)); bottom: 78px; width: 50px; height: 50px; font-size: 10px; }
+  #bSprint { left: calc(20px + env(safe-area-inset-left)); bottom: 210px; width: 54px; height: 54px; font-size: 10px; }
+  #bSwap { right: calc(40px + env(safe-area-inset-right)); bottom: 215px; width: 100px; height: 36px; border-radius: 6px; font-size: 11px; }
+  #bNade { right: calc(222px + env(safe-area-inset-right)); bottom: 120px; width: 50px; height: 50px; font-size: 10px; border-color: rgba(168,192,122,.8); }
+  #bMelee { right: calc(150px + env(safe-area-inset-right)); bottom: 215px; width: 62px; height: 36px; border-radius: 6px; font-size: 10px; border-color: rgba(255,150,90,.8); }
+  #bUse { right: calc(222px + env(safe-area-inset-right)); bottom: 185px; height: 40px; padding: 0 14px; border-radius: 6px; font-size: 12px; display: none; background: rgba(242,193,78,.35); border-color: var(--accent); }
+  body.touch #ammo { bottom: auto; top: calc(40px + env(safe-area-inset-top)); }
+  body.touch #feed { top: calc(112px + env(safe-area-inset-top)); }
+
+  /* screens */
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 10;
+    background: radial-gradient(ellipse at 50% 60%, rgba(30,40,30,.55), rgba(0,0,0,.92)), linear-gradient(180deg, #1a2422, #0b0f0d); }
+  .screen h1 { font-family: 'Black Ops One'; font-weight: 400; font-size: clamp(42px, 9vw, 96px); margin: 0; letter-spacing: 4px; color: #e7ecd9; }
+  .screen h1 span { color: var(--accent); }
+  .screen .sub { letter-spacing: 6px; font-weight: 700; opacity: .7; margin-top: 4px; font-size: clamp(12px, 2vw, 16px); }
+  #bar { width: min(60vw, 420px); height: 6px; background: rgba(255,255,255,.12); margin: 28px 0 10px; }
+  #barFill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #loadTxt { font-size: 14px; letter-spacing: 2px; opacity: .7; }
+  .btn { margin-top: 22px; font-family: 'Black Ops One'; font-size: 22px; letter-spacing: 3px; color: #111; background: var(--accent); border: 0; padding: 14px 40px;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); cursor: pointer; }
+  .btn:disabled { opacity: .3; }
+  .hint { margin-top: 18px; font-size: 13px; letter-spacing: 1px; opacity: .6; max-width: 80vw; line-height: 1.6; }
+  #rotate { display: none; z-index: 30; }
+  @media (orientation: portrait) { body.touch #rotate { display: flex; } }
+  #rotate .ph { width: 46px; height: 80px; border: 3px solid var(--accent); border-radius: 8px; animation: rot 2s infinite; margin-bottom: 20px; }
+  @keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  #pause, #over { display: none; }
+  #dmg { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px rgba(160,0,0,0); }
+</style>
+</head>
+<body>
+<div id="hud" class="hidden">
+  <div id="status" class="shadow">
+    <div id="waveLbl">WAVE 1</div>
+    <div id="breach">BREACHED <span id="brN">0</span> / 100</div>
+    <div id="breachBar"><div id="breachFill"></div></div>
+    <div id="kills">KILLS 0</div>
+    <div id="cash">$500</div>
+    <div id="squadStat"></div>
+  </div>
+  <canvas id="minimap"></canvas>
+  <div id="gearBar"></div><div id="gearHint" class="shadow">[T] NEXT GEAR · [Z] DEPLOY</div>
+  <div id="compass" class="shadow"><div class="ctr"></div></div>
+  <div id="feed" class="shadow"></div>
+  <div id="xh"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+  <div id="hm"></div>
+  <div id="pts" class="shadow"></div>
+  <div id="reloadMsg" class="shadow">RELOADING</div>
+  <div id="banner" class="shadow"><h1></h1><p></p></div>
+  <div id="scope"><i></i></div>
+  <div id="lock"></div>
+  <div id="prompt" class="shadow"></div>
+  <div id="vehHud" class="shadow"><div id="vehName">QUAD</div><div id="vehSpeed">0 km/h</div><div id="vehHp" class="vbar"><i></i></div><div id="vehHeat" class="vbar"><i></i></div></div>
+  <div id="armorBar"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+  <div id="inter" class="shadow"><div class="it">NEXT WAVE IN <b id="interT">30</b></div>
+    <div class="ib"><button id="interShop" class="ibtn">SHOP</button><button id="interReady" class="ibtn go">READY</button></div>
+    <div class="ih">[B] SHOP · [ENTER] READY</div></div>
+  <div id="ammo" class="shadow"><div id="nades">● ●</div><div class="wpn">M4A1</div><span class="mag">30</span> <span class="res">/ 240</span></div>
+  <div class="touchonly">
+    <div id="stick"><div id="knob"></div></div>
+    <div class="tb" id="bFire">FIRE</div>
+    <div class="tb" id="bAds">AIM</div>
+    <div class="tb" id="bJump">JUMP</div>
+    <div class="tb" id="bCrouch">CROUCH</div>
+    <div class="tb" id="bReload">RELOAD</div>
+    <div class="tb" id="bSprint">SPRINT</div>
+    <div class="tb" id="bSwap">RPG-7</div>
+    <div class="tb" id="bNade">FRAG</div>
+    <div class="tb" id="bMelee">KNIFE</div>
+    <div class="tb" id="bShop">SHOP</div>
+    <div class="tb" id="bSeat">GUNNER</div>
+    <div class="tb" id="bPause">II</div>
+  </div>
+  <div class="tb" id="bUse">USE</div>
+</div>
+<div id="dmg"></div>
+<div id="tip" class="shadow"></div>
+<div id="fps"></div>
+
+<div id="loading" class="screen">
+  <h1>HOLD THE <span>LINE</span></h1>
+  <div class="sub">BEACH DEFENCE · WAVE SURVIVAL</div>
+  <div id="bar"><div id="barFill"></div></div>
+  <div id="loadTxt">LOADING ASSETS…</div>
+  <div id="loadTip" class="hint" style="min-height:1.4em;color:#cfd8c8;opacity:.85"></div>
+  <div id="menuBtns"><button class="btn" id="deploy" disabled>PLAY</button>
+    <div class="mrow"><button class="ibtn" id="mSettings" disabled>SETTINGS</button><button class="ibtn" id="mHow" disabled>HOW TO PLAY</button></div></div>
+  <div class="sub" id="bestRun" style="margin-top:10px;color:var(--accent)"></div>
+  <div class="hint" id="desktopHint" style="display:none">WASD move · Mouse aim · Left click fire · Right click aim · Shift sprint · C crouch (while sprinting = slide) · Space jump / vault · R reload · Q / 1 / 2 / wheel swap · 3 melee weapon · V quick melee · G grenade · E use crate / drive · X man the .50 cal / switch seat · B shop (between waves) · T / Z gear</div>
+  <div class="hint">Stop the raiders reaching the checkpoint behind the dunes. If 100 get through, the line has fallen.</div>
+</div>
+<div id="armory" class="screen"><h2>SHOP · <span id="shopCash" style="color:var(--accent)">$0</span></h2><div class="sub2">WEAPONS YOU BUY STAY OWNED · SWAP BACK FOR FREE</div><div id="armTabs"></div><div id="armGrid"></div><button class="btn" id="armClose" style="font-size:16px;padding:10px 30px">BACK</button></div>
+<div id="kia" class="screen"><h1>KILLED IN ACTION</h1><div class="sub">REDEPLOYING IN <span id="kiaT">5</span></div><div class="hint">The raiders keep coming while you're down.</div></div>
+<div id="pause" class="screen"><h1>PAUSED</h1><button class="btn" id="resume">RESUME</button>
+  <div class="mrow"><button class="ibtn" id="pSettings">SETTINGS</button><button class="ibtn" id="pQuit">QUIT TO MENU</button></div></div>
+<div id="settings" class="screen sub-screen"><h2 class="ph">SETTINGS</h2>
+  <div class="sgrid">
+    <label>LOOK SENSITIVITY <b id="vSens"></b><input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label>
+    <label>AIM SENSITIVITY <b id="vAds"></b><input type="range" id="sAds" min="0.4" max="1.6" step="0.05"></label>
+    <label>FIELD OF VIEW <b id="vFov"></b><input type="range" id="sFov" min="60" max="95" step="1"></label>
+    <label>VOLUME <b id="vVol"></b><input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+    <label>GRAPHICS QUALITY<select id="sQuality"></select></label>
+    <label class="chk"><input type="checkbox" id="sInvert"> INVERT LOOK</label>
+    <label class="chk"><input type="checkbox" id="sFps"> SHOW FPS</label>
+  </div>
+  <div class="mrow"><button class="ibtn" id="sReset">RESET</button><button class="ibtn go" id="sBack">DONE</button></div></div>
+<div id="howto" class="screen sub-screen"><h2 class="ph">HOW TO PLAY</h2>
+  <div class="howgrid">
+    <div><b>THE GOAL</b>Raiders come ashore in boats and sprint for the checkpoint behind the dunes. If 100 get through, the line has fallen. Gunmen, machete rushers and RPG gunners stay to fight you.</div>
+    <div><b>EARN &amp; SPEND</b>Kills, sunk boats and cleared waves earn cash. Between waves the SHOP sells weapons, armour plates and gear. Ammo crates are always free.</div>
+    <div><b>SEE THEM COMING</b>A radar mast, UAVs and motion sensors show raiders on the minimap. Sentry guns shoot them for you. Mines and claymores guard gaps. Flares and searchlights win night waves.</div>
+    <div><b>YOUR SQUAD</b>Hire up to four in the SQUAD tab of the shop: riflemen, machine gunners and marksmen. If one goes down, reach him within 20 s and press E or USE. You only earn cash for your own kills.</div>
+    <div><b>VEHICLES</b>A quad bike and a technical with a .50 cal wait at the motor pool. Run raiders over or man the gun. They respawn 30 s after being destroyed.</div>
+    <div class="touchonly"><b>TOUCH CONTROLS</b>Left thumb moves (push to the top to sprint). Right thumb looks. Drag on FIRE to aim while shooting. Buttons: aim, reload, jump, crouch (slide while sprinting), frag, swap, melee, use.</div>
+    <div class="desk"><b>KEYBOARD &amp; MOUSE</b>WASD move · Shift sprint · C crouch/slide · Space jump/vault · R reload · Q, 1, 2 swap · 3 melee · V quick melee · G grenade · E use/drive · X .50 cal · B shop · T/Z gear · Enter ready</div>
+  </div>
+  <button class="ibtn go" id="hBack">BACK</button></div>
+<div id="over" class="screen"><h1>THE LINE HAS <span>FALLEN</span></h1><div class="sub" id="overStats"></div><div class="sub" id="overBest" style="color:var(--accent);margin-top:6px"></div><button class="btn" id="again">TRY AGAIN</button></div>
+<div id="rotate" class="screen"><div class="ph"></div><div class="sub">ROTATE YOUR PHONE TO LANDSCAPE</div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
