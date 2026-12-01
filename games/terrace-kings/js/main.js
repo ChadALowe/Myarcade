@@ -1,13 +1,13 @@
 // Terrace Kings: boot, renderer, camera, HUD, replays and the match lifecycle.
 import * as THREE from 'three';
-import { loadModels } from './models.js';
-import { buildStadium, PITCH } from './stadium.js';
-import { Match } from './match.js';
-import { Input } from './input.js';
-import { Sound } from './audio.js';
-import { settings, saveSettings } from './store.js';
-import { colourDist, GK_KITS, lum } from './teams.js';
-import { initUI } from './ui.js';
+import { loadModels } from './models.js?v=202612011447';
+import { buildStadium, PITCH } from './stadium.js?v=202612011447';
+import { Match } from './match.js?v=202612011447';
+import { Input } from './input.js?v=202612011447';
+import { Sound } from './audio.js?v=202612011447';
+import { settings, saveSettings } from './store.js?v=202612011447';
+import { colourDist, GK_KITS, lum } from './teams.js?v=202612011447';
+import { initUI } from './ui.js?v=202612011447';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');

@@ -1,7 +1,7 @@
 // Loads the Blender models and dresses players in kits, skin, hair and boots.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { SKINS, HAIR_COLS, BOOTS, lum } from './teams.js';
+import { SKINS, HAIR_COLS, BOOTS, lum } from './teams.js?v=202612011447';
 
 let T = null; // templates
 

@@ -1,8 +1,8 @@
 // The match engine: ball physics, players, AI, rules, set pieces and penalty shootouts.
 import * as THREE from 'three';
-import { PITCH } from './stadium.js';
-import { FORMATIONS } from './teams.js';
-import { makePlayer, makeBall, pose } from './models.js';
+import { PITCH } from './stadium.js?v=202612011447';
+import { FORMATIONS } from './teams.js?v=202612011447';
+import { makePlayer, makeBall, pose } from './models.js?v=202612011447';
 
 const G = 9.81, R = 0.16;
 const { HL, HW } = PITCH;

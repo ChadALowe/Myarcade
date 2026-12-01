@@ -1,5 +1,5 @@
 // Saving to the phone (localStorage) and share codes.
-import { CLUBS, clubTeam, autoLineup, FORMATIONS, teamRating } from './teams.js';
+import { CLUBS, clubTeam, autoLineup, FORMATIONS, teamRating } from './teams.js?v=202612011447';
 
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked */ } };

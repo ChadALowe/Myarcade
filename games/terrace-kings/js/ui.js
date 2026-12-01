@@ -4,12 +4,12 @@ import {
   CLUBS, REGIONS, PATTERNS, FORMATIONS, SKINS, HAIR_STYLES, HAIR_COLS, BEARDS, BUILDS, BOOTS, POSITIONS,
   STAT_KEYS, STAT_NAMES, STAT_MIN, STAT_MAX, SQUAD_BUDGET, lum, autoLineup, teamRating, newCustomTeam,
   randomPlayer, randomLook, randomName, squadPoints, clubTeam, makeKit,
-} from './teams.js';
+} from './teams.js?v=202612011447';
 import {
   customTeams, saveCustomTeam, deleteCustomTeam, getTeam, loadLeague, saveLeague, clearLeague,
   loadCup, saveCup, clearCup, exportCode, importCode,
-} from './store.js';
-import { makePlayer } from './models.js';
+} from './store.js?v=202612011447';
+import { makePlayer } from './models.js?v=202612011447';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,6 +1,6 @@
 // Pitch, goals, stands, crowd and floodlights.
 import * as THREE from 'three';
-import { makeGoal, makeFloodlight, makeFlag } from './models.js';
+import { makeGoal, makeFloodlight, makeFlag } from './models.js?v=202612011447';
 
 export const PITCH = { L: 105, W: 68, HL: 52.5, HW: 34, GOAL_W: 7.32, GOAL_H: 2.44 };
 
