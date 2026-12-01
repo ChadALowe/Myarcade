@@ -92,28 +92,15 @@ export function buildStadium(scene, homeKit, awayKit, quality) {
     gl.position.set(d * HL, 0, 0); if (d < 0) gl.rotation.y = Math.PI;
     group.add(gl);
     const W = PITCH.GOAL_W, H = PITCH.GOAL_H, D = 2;
+    // box net: back, roof and two sides, each sitting exactly on the frame
     const mk = (w, h, rep) => { const m = netMat.clone(); m.map = netMat.map.clone(); m.map.repeat.set(rep[0], rep[1]); m.map.needsUpdate = true; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); };
-    const back = mk(W, H * 0.55 + 0.01, [W * 3, H * 1.6]); back.position.set(d * (HL + D), H * 0.275, 0); back.rotation.y = Math.PI / 2;
-    const top = mk(D, W, [D * 3, W * 3]); top.rotation.x = -Math.PI / 2; top.position.set(d * (HL + D / 2), H, 0);
-    group.add(back, top);
+    const back = mk(W, H, [W * 3, H * 3]); back.position.set(d * (HL + D), H / 2, 0); back.rotation.y = Math.PI / 2;
+    const roof = mk(D, W, [D * 3, W * 3]); roof.rotation.x = -Math.PI / 2; roof.position.set(d * (HL + D / 2), H, 0);
+    group.add(back, roof);
     for (const e of [-1, 1]) {
-      const side = new THREE.Mesh(new THREE.BufferGeometry(), netMat);
-      const v = new Float32Array([0, 0, 0, D, 0, 0, D, H * 0.55, 0, 0, H, 0, D, H, 0]);
-      side.geometry.setAttribute('position', new THREE.BufferAttribute(v, 3));
-      side.geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, D * 3, 0, D * 3, H * 1.6, 0, H * 3, D * 3, H * 3]), 2));
-      side.geometry.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4]);
-      side.position.set(d * HL, 0, e * W / 2); if (d < 0) side.scale.x = -1;
+      const side = mk(D, H, [D * 3, H * 3]); side.position.set(d * (HL + D / 2), H / 2, e * W / 2);
       group.add(side);
     }
-    // sloping back net from crossbar line to back bar
-    const sl = new THREE.Mesh(new THREE.BufferGeometry(), netMat);
-    const sv = new Float32Array([0, H, -W / 2, 0, H, W / 2, D, H * 0.55, W / 2, D, H * 0.55, -W / 2]);
-    sl.geometry.setAttribute('position', new THREE.BufferAttribute(sv, 3));
-    sl.geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, W * 3, 0, W * 3, 4, 0, 4]), 2));
-    sl.geometry.setIndex([0, 1, 2, 0, 2, 3]);
-    sl.position.set(d * HL, 0, 0); if (d < 0) sl.scale.x = -1;
-    group.add(sl);
-    top.visible = false; // the sloped net replaces the flat roof
     goals.push(gl);
   }
   for (const dx of [-1, 1]) for (const dz of [-1, 1]) { const f = makeFlag(); f.position.set(dx * HL, 0, dz * HW); group.add(f); }
@@ -135,7 +122,7 @@ export function buildStadium(scene, homeKit, awayKit, quality) {
   const rows = quality === 'low' ? 7 : 12;
   const rowD = 0.85, rowH = 0.5, seat = 0.62;
   const seats = [];
-  const stand = (len, cx, cz, ry, offset, away) => {
+  const stand = (len, cx, cz, ry, offset, away, roofed = true) => {
     const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = ry; group.add(g);
     // stepped concrete tiers (local: rows go toward -z away from pitch)
     for (let r = 0; r < rows; r++) {
@@ -146,7 +133,7 @@ export function buildStadium(scene, homeKit, awayKit, quality) {
     const back = new THREE.Mesh(new THREE.BoxGeometry(len, backH, 0.6), standMat);
     back.position.set(0, backH / 2, -offset - rows * rowD - 0.3); g.add(back);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 2, 0.3, rows * rowD + 4), roofMat);
-    roof.position.set(0, backH + 0.2, -offset - rows * rowD / 2 + 1.5); roof.rotation.x = -0.08; g.add(roof);
+    roof.position.set(0, backH + 0.2, -offset - rows * rowD / 2 + 1.5); roof.rotation.x = -0.08; if (roofed) g.add(roof);
     g.updateMatrixWorld(true);
     for (let r = 0; r < rows; r++) {
       for (let x = -len / 2 + 0.5; x < len / 2 - 0.4; x += seat) {
@@ -158,7 +145,7 @@ export function buildStadium(scene, homeKit, awayKit, quality) {
     }
   };
   stand(116, 0, -(HW + 7), 0, 0, false);          // far side main stand
-  stand(116, 0, HW + 9, Math.PI, 0, false);        // near side (behind camera)
+  stand(116, 0, HW + 14, Math.PI, 0, false, false); // near side (behind the camera, no roof)
   stand(80, -(HL + 8), 0, Math.PI / 2, 0, false);  // left end
   stand(80, HL + 8, 0, -Math.PI / 2, 0, true);     // right end with away fans
 

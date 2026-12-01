@@ -191,18 +191,20 @@ for poly in me.polygons:
     c = poly.center.normalized()
     poly.material_index = 1 if max(c.dot(k) for k in corners) > 0.955 else 0
 
-# ---------------- goal (mouth faces -X, line at x=0) ----------------
+# ---------------- goal (mouth faces -X, goal line at x=0) ----------------
+# A box goal: every bar joins another, so nothing looks like it floats.
 G = empty('Goal', (0, 0, 0))
 W, H, D = 7.32, 2.44, 2.0
-cyl('PostL', 0.06, H, M['white'], G, (0, -W / 2, H / 2))
-cyl('PostR', 0.06, H, M['white'], G, (0, W / 2, H / 2))
-cyl('Bar', 0.06, W + 0.12, M['white'], G, (0, 0, H), rot=(math.pi / 2, 0, 0))
-cyl('BackBar', 0.035, W, M['white'], G, (D, 0, H * 0.55), rot=(math.pi / 2, 0, 0))
+R1, R2 = 0.06, 0.03            # main frame, back frame
+cyl('PostL', R1, H + R1, M['white'], G, (0, -W / 2, (H + R1) / 2))
+cyl('PostR', R1, H + R1, M['white'], G, (0, W / 2, (H + R1) / 2))
+cyl('Bar', R1, W + 2 * R1, M['white'], G, (0, 0, H), rot=(math.pi / 2, 0, 0))
 for sy in (-1, 1):
-    cyl('TopSide', 0.035, D, M['white'], G, (D / 2, sy * W / 2, H), rot=(0, math.pi / 2, 0))
-    s = cyl('Stanchion', 0.035, math.hypot(D, H * 0.45), M['white'], G, (D, sy * W / 2, H * 0.775))
-    s.location = (D * 0.5 + 0.5, sy * W / 2, H * 0.78); s.rotation_euler = (0, math.atan2(D * 0.5, H * 0.45), 0)
-    cyl('BackPost', 0.035, H * 0.55, M['white'], G, (D, sy * W / 2, H * 0.275))
+    cyl('TopSide', R2, D, M['steel'], G, (D / 2, sy * W / 2, H), rot=(0, math.pi / 2, 0))
+    cyl('BackPost', R2, H, M['steel'], G, (D, sy * W / 2, H / 2))
+    cyl('GroundSide', R2, D, M['steel'], G, (D / 2, sy * W / 2, R2), rot=(0, math.pi / 2, 0))
+cyl('BackTop', R2, W, M['steel'], G, (D, 0, H), rot=(math.pi / 2, 0, 0))
+cyl('BackGround', R2, W, M['steel'], G, (D, 0, R2), rot=(math.pi / 2, 0, 0))
 
 # ---------------- floodlight ----------------
 F = empty('Floodlight', (0, 0, 0))

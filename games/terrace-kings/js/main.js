@@ -128,8 +128,10 @@ function updateHUD(dt) {
     if (match.state === 'shootout') {
       const so = match.so;
       if (so.turn === u.i) { A = 'SHOOT'; B = 'SHOOT'; } else { A = 'DIVE'; B = 'DIVE'; }
+    } else if (match.state === 'setpiece' && match.sp.type === 'penalty') {
+      if (match.sp.team === u) { A = 'SHOOT'; B = 'SHOOT'; } else { A = 'DIVE'; B = 'DIVE'; }
     } else if (match.state === 'setpiece' && match.sp.team === u) {
-      const t = match.sp.type; A = t === 'throw' ? 'THROW' : 'PASS'; B = t === 'corner' ? 'CROSS' : t === 'goalkick' ? 'LONG' : t === 'throw' ? 'THROW' : 'PASS';
+      const t = match.sp.type; A = t === 'throw' ? 'THROW' : 'PASS'; B = t === 'corner' ? 'CROSS' : t === 'goalkick' ? 'LONG' : t === 'throw' ? 'THROW' : t === 'freekick' ? 'SHOOT' : 'PASS';
     } else if (ball.owner && ball.owner.team === u) {
       if (ball.owner === c) { A = c.holding ? 'THROW' : 'PASS'; B = c.holding ? 'KICK' : 'SHOOT'; } else { A = 'CALL'; B = '—'; }
     } else { A = 'SWITCH'; B = 'TACKLE'; }
@@ -156,6 +158,7 @@ function drawRadar() {
     rg.fillStyle = t.kit.c1;
     rg.strokeStyle = lum(t.kit.c1) > 0.6 ? '#000' : '#fff';
     for (const p of t.players) {
+      if (p.off) continue;
       rg.beginPath(); rg.arc(X(p.x), Z(p.z), p === t.ctrl ? 4 : 3, 0, 7); rg.fill(); rg.stroke();
     }
   }
@@ -175,7 +178,23 @@ function handleEvents() {
       }
       case 'whistle': if (e.n) sound.whistle(e.n); break;
       case 'halftime': banner('HALF-TIME', `${match.T[0].short} ${match.T[0].score}-${match.T[1].score} ${match.T[1].short}`, 2.8); break;
-      case 'setpiece': if (e.kind && e.kind !== 'Kick-off') banner(e.kind, match.T[e.team].short, 1.1); break;
+      case 'setpiece': {
+        if (e.kind && e.kind !== 'Kick-off' && e.spType !== 'penalty') banner(e.kind, match.T[e.team].short, 1.1);
+        const u = match.T.find(t => t.user);
+        if (u && e.spType === 'penalty') hint(e.team === u.i ? 'Aim with the stick, then hold and release SHOOT' : 'Hold the stick left or right and tap DIVE before the kick', 5);
+        else if (u && e.spType === 'freekick' && e.team === u.i) hint('Free kick: hold SHOOT to bend it over the wall, or PASS', 4);
+        break;
+      }
+      case 'foul': {
+        const t = match.T[e.team];
+        if (e.card === 'red') banner('RED CARD', `${e.name} is sent off${e.pen ? ' · PENALTY' : ''}`, 2.2);
+        else if (e.card === 'yellow') banner('YELLOW CARD', `${e.name}${e.pen ? ' · PENALTY' : ''}`, 2);
+        else banner(e.pen ? 'PENALTY!' : 'FOUL', e.pen ? `to ${t.short}` : `Free kick to ${t.short}`, 1.5);
+        $('banner').dataset.card = e.card || '';
+        setTimeout(() => { $('banner').dataset.card = ''; }, 2200);
+        if (e.pen) sound.roar(0.5);
+        break;
+      }
       case 'ctrl': $('ctrlName').textContent = e.name; $('ctrlName').classList.add('show'); ctrlT = 1.6; break;
       case 'save': if (Math.random() < 0.7) banner('SAVE!', '', 1); break;
       case 'woodwork': banner('OFF THE WOODWORK!', '', 1.2); break;
@@ -205,10 +224,12 @@ function showResult(r) {
   const [a, b] = match.T;
   const box = $('resultBox');
   const sc = i => r.scorers.filter(s => s.team === i).map(s => `${s.name} ${s.min}'`).join(', ') || '&nbsp;';
+  const cd = i => (match.cards || []).filter(c => c.team === i).map(c => `<i class="card ${c.card}"></i>${c.name} ${c.min}'`).join(', ') || '&nbsp;';
   box.innerHTML = `<h2>FULL-TIME</h2>
     <div class="fs"><span style="background:${a.kit.c1};color:${lum(a.kit.c1) > .55 ? '#111' : '#fff'}">${a.name}</span><b>${a.score} - ${b.score}</b><span style="background:${b.kit.c1};color:${lum(b.kit.c1) > .55 ? '#111' : '#fff'}">${b.name}</span></div>
     ${r.pens ? `<p class="pen">${r.pens[0]} - ${r.pens[1]} on penalties</p>` : ''}
     <div class="scorers"><p>${sc(0)}</p><p>${sc(1)}</p></div>
+    ${(match.cards || []).length ? `<div class="scorers cards"><p>${cd(0)}</p><p>${cd(1)}</p></div>` : ''}
     <button class="big" id="resultGo">Continue</button>`;
   box.classList.remove('hidden');
   $('pens').classList.remove('show');
@@ -230,8 +251,16 @@ $('skipBtn').addEventListener('click', e => { e.stopPropagation(); if (replay) e
 
 // ---------- camera ----------
 const tmpV = new THREE.Vector3();
+function penaltyView() {
+  if (!match) return 0;
+  if (match.state === 'setpiece' && match.sp.type === 'penalty') return match.sp.team.dir;
+  if (match.penCam > 0 && match.lastPoss) return Math.sign(match.ball.vel.x) || match.lastPoss.dir;
+  return 0;
+}
 function cameraFwd() {
   if (match && match.state === 'shootout') return { x: 1, z: 0 };
+  const pv = penaltyView();
+  if (pv) return { x: pv, z: 0 };
   return { x: 0, z: -1 };
 }
 function updateCamera(dt) {
@@ -248,6 +277,10 @@ function updateCamera(dt) {
     want = tmpV.set(s * (PITCH.HL + 10), 5, b.z * 0.4 + 14 * (replay.i < replay.frames.length / 2 ? 1 : -1) * 0.3);
     look = new THREE.Vector3(b.x, 1, b.z);
     camPos.lerp(want, Math.min(1, dt * 2.5)); camLook.lerp(look, Math.min(1, dt * 6));
+  } else if (penaltyView()) {
+    const d = penaltyView(), gx = d * PITCH.HL;
+    want = tmpV.set(gx - d * 17.5, 2.7, -1.9 * d); look = new THREE.Vector3(gx, 1.0, 0.3 * d);
+    camPos.lerp(want, Math.min(1, dt * 5)); camLook.lerp(look, Math.min(1, dt * 5));
   } else if (match.state === 'shootout') {
     want = tmpV.set(PITCH.HL - 11 - 6.5, 2.7, -1.9); look = new THREE.Vector3(PITCH.HL, 1.0, 0.3);
     camPos.lerp(want, Math.min(1, dt * 4)); camLook.lerp(look, Math.min(1, dt * 4));
@@ -256,7 +289,10 @@ function updateCamera(dt) {
     const tx = THREE.MathUtils.clamp(b.x, -PITCH.HL + (close ? 5 : 9), PITCH.HL - (close ? 5 : 9));
     const tz = THREE.MathUtils.clamp(b.z * 0.85, -26, 26);
     look = new THREE.Vector3(tx, 0, tz + (close ? 0.5 : 1));
-    want = tmpV.set(tx * 0.97, close ? 9.5 : 15, tz + (close ? 12.5 : 21));
+    // never let the camera drift back over the near-side stand: rise instead
+    const wantZ = tz + (close ? 12.5 : 21), maxZ = PITCH.HW + 8;
+    const over = Math.max(0, wantZ - maxZ);
+    want = tmpV.set(tx * 0.97, (close ? 9.5 : 15) + over * 0.9, Math.min(wantZ, maxZ));
     camPos.lerp(want, Math.min(1, dt * 3)); camLook.lerp(look, Math.min(1, dt * 4));
   }
   camera.position.copy(camPos); camera.lookAt(camLook);

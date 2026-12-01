@@ -121,6 +121,9 @@ function howTo() {
     <p><b>SHOOT</b>: hold to build power, release to shoot. Push the stick up or down to pick a corner.</p>
     <p><b>SPRINT</b>: hold while running.</p>
     <p>Without the ball, PASS becomes <b>SWITCH</b> (change player) and SHOOT becomes <b>TACKLE</b> (close in = stand tackle, further away = slide). When a team-mate has it, PASS becomes <b>CALL</b> to ask for the ball.</p>
+    <h3>Fouls</h3>
+    <p>Slide in and miss the ball, or go through the back of a player, and it's a foul. Mistimed stand tackles can be fouls too. Reckless ones get a yellow card, and two yellows is a red: that player is off and your team plays a man down.</p>
+    <p><b>Free kicks</b>: near goal the other side lines up a wall. Hold SHOOT to dip and bend it over, or PASS to play it short. <b>Penalties</b> for fouls in the box work like a shootout kick.</p>
     <h3>Keyboard and gamepad</h3>
     <p>WASD or arrows to move · X pass/switch · Space shoot/tackle (hold for power) · Shift sprint · P or Esc pause. Gamepads: left stick, A pass, B shoot, triggers sprint.</p>
     <h3>Penalties</h3>
