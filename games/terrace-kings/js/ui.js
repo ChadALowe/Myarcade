@@ -125,7 +125,7 @@ function howTo() {
     <p>Slide in and miss the ball, or go through the back of a player, and it's a foul. Mistimed stand tackles can be fouls too. Reckless ones get a yellow card, and two yellows is a red: that player is off and your team plays a man down.</p>
     <p><b>Free kicks</b>: near goal the other side lines up a wall. Hold SHOOT to dip and bend it over, or PASS to play it short. <b>Penalties</b> for fouls in the box work like a shootout kick.</p>
     <h3>Keyboard and gamepad</h3>
-    <p>WASD or arrows to move · X pass/switch · Space shoot/tackle (hold for power) · Shift sprint · P or Esc pause. Gamepads: left stick, A pass, B shoot, triggers sprint.</p>
+    <p>WASD or arrows to move · J pass/switch · K shoot/tackle (hold for power) · L sprint · P or Esc pause. Gamepads: left stick, A pass, B shoot, triggers sprint.</p>
     <h3>Penalties</h3>
     <p>Taking one: aim the yellow ring with the stick, then hold and release SHOOT. Too much power and it can fly over. Saving one: hold the stick left or right and tap DIVE.</p>
   </div>`);

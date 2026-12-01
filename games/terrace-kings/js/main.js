@@ -89,7 +89,7 @@ function startMatch(cfg) {
   input.reset();
   banner(`${home.short} v ${away.short}`, cfg.title || 'Kick-off', 2.2);
   camPos.set(0, 40, 70);
-  hint(cfg.userSide === null ? '' : coarse ? 'Left thumb: move · PASS · hold SHOOT for power · SPRINT' : 'Move: WASD/arrows · Pass: X · Shoot: Space (hold) · Sprint: Shift', 5);
+  hint(cfg.userSide === null ? '' : coarse ? 'Left thumb: move · PASS · hold SHOOT for power · SPRINT' : 'Move: WASD/arrows · Pass: J · Shoot: K (hold) · Sprint: L', 5);
 }
 
 function endMatchToMenu(result) {

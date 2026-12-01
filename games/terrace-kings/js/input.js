@@ -50,7 +50,7 @@ export class Input {
       b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
       b.addEventListener('contextmenu', e => e.preventDefault());
     }
-    const keyMap = { KeyX: 'A', KeyK: 'A', KeyJ: 'A', Space: 'B', KeyL: 'B', KeyC: 'B', ShiftLeft: 'S', ShiftRight: 'S' };
+    const keyMap = { KeyJ: 'A', KeyK: 'B', KeyL: 'S' };
     window.addEventListener('keydown', e => {
       if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
       if (e.repeat) return;
